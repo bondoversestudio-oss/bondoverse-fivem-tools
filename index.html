@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text Cleanup Tool - Fix Messy Text Instantly</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, Segoe UI, Arial, sans-serif; background: #f4f6f8; color: #1c2530; }
+  header { background: #1f3a5f; color: #fff; padding: 28px 20px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 24px; }
+  header p { margin: 0; opacity: .85; font-size: 14px; }
+  main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  textarea { width: 100%; height: 260px; padding: 12px; border: 1px solid #c9d2dc; border-radius: 8px;
+             font-family: ui-monospace, Consolas, monospace; font-size: 14px; resize: vertical; background: #fff; }
+  .label { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #3a4a5c; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  button { padding: 10px 16px; border: none; border-radius: 8px; background: #1f3a5f; color: #fff;
+           font-size: 14px; cursor: pointer; }
+  button.secondary { background: #e3e9f0; color: #1f3a5f; }
+  button:hover { opacity: .9; }
+  .stats { font-size: 13px; color: #5a6b7d; margin-top: 8px; }
+  .ad { margin: 24px 0; padding: 18px; text-align: center; background: #fff; border: 1px dashed #c9d2dc;
+        border-radius: 8px; color: #8a99a8; font-size: 13px; }
+  footer { text-align: center; padding: 24px; font-size: 12px; color: #8a99a8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Text Cleanup Tool</h1>
+  <p>Fix line breaks, spacing and quotes in one click. Nothing is uploaded - it all runs in your browser.</p>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="label">Paste your messy text</div>
+      <textarea id="input" placeholder="Paste text copied from a PDF, email or scan here..."></textarea>
+    </div>
+    <div>
+      <div class="label">Clean result</div>
+      <textarea id="output" placeholder="Your cleaned text appears here..." readonly></textarea>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button onclick="runClean()">Clean Text</button>
+    <button class="secondary" onclick="toUpper()">UPPERCASE</button>
+    <button class="secondary" onclick="toLower()">lowercase</button>
+    <button class="secondary" onclick="toTitle()">Title Case</button>
+    <button class="secondary" onclick="copyOut()">Copy Result</button>
+    <button class="secondary" onclick="clearAll()">Clear</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="ad">Ad space - paste your ad network code here</div>
+</main>
+<footer>Free online tool. Your text never leaves your device.</footer>
+
+<script>
+const input = document.getElementById('input');
+const output = document.getElementById('output');
+const stats = document.getElementById('stats');
+
+function clean(text) {
+  return text
+    .replace(/\r\n/g, '\n')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ ?\n ?/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/([a-z])\n([a-z])/g, '$1 $2')
+    .trim();
+}
+
+function runClean() {
+  output.value = clean(input.value);
+  updateStats();
+}
+
+function toUpper() { output.value = input.value.toUpperCase(); updateStats(); }
+function toLower() { output.value = input.value.toLowerCase(); updateStats(); }
+function toTitle() {
+  output.value = input.value.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  updateStats();
+}
+
+function copyOut() {
+  output.select();
+  document.execCommand('copy');
+  stats.textContent = 'Copied to clipboard.';
+}
+
+function clearAll() {
+  input.value = '';
+  output.value = '';
+  stats.textContent = '';
+}
+
+function updateStats() {
+  const t = output.value;
+  const words = t.trim() ? t.trim().split(/\s+/).length : 0;
+  stats.textContent = 'Characters: ' + t.length + '  |  Words: ' + words;
+}
+
+input.addEventListener('input', () => { runClean(); });
+</script>
+</body>
+</html>
